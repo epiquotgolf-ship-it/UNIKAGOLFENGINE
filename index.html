@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>UNIKA GOLF ENGINE — IA Golf Coach</title>
+<meta name="description" content="UNIKA GOLF ENGINE - coach IA biomécanique, analyse vidéo, GPS caddie, boutique et plans personnalisés.">
+<style>
+  :root{
+    --bg-1:#050b14;
+    --bg-2:#071c2e;
+    --panel:#f6fbff;
+    --ink:#061a2b;
+    --ia:#4db6ff;
+    --ia2:#2fa1ff;
+    --muted:#64748b;
+    --glass:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.10);
+    --radius:14px;
+    --shadow:0 14px 34px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Arial;
+    background:radial-gradient(1100px 700px at 10% 0%, rgba(77,182,255,.12), transparent 55%),
+               radial-gradient(900px 600px at 90% 25%, rgba(47,161,255,.10), transparent 55%),
+               linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    color:#eaf6ff;
+    min-height:100vh;
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+    padding:12px 16px;
+    background:linear-gradient(90deg, rgba(4,18,32,.78), rgba(6,28,46,.70));
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:900; letter-spacing:1.6px;
+    color:#dff2ff;
+    white-space:nowrap;
+  }
+  .brand span{
+    color:var(--ia);
+    font-weight:900;
+  }
+  nav{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+  nav button{
+    background:transparent;
+    border:1px solid rgba(255,255,255,.10);
+    color:#eaf6ff;
+    padding:8px 12px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:700;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  nav button:hover{transform:translateY(-1px); border-color:rgba(77,182,255,.35)}
+  nav button.active{
+    background:linear-gradient(90deg,var(--ia),var(--ia2));
+    color:#021a2b;
+    border-color:transparent;
+    box-shadow:0 10px 22px rgba(45,170,255,.16);
+  }
+  .container{max-width:1200px; margin:18px auto; padding:14px}
+  .page{
+    display:none;
+    background:var(--panel);
+    color:var(--ink);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:var(--shadow);
+  }
+  .page.active{display:block}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px}
+  .card{
+    background:white;
+    padding:14px;
+    border-radius:14px;
+    box-shadow:0 10px 24px rgba(3,36,57,.10);
+  }
+  h2{margin:0 0 10px 0}
+  h3{margin:0 0 8px 0}
+  .small{font-size:13px; color:var(--muted); line-height:1.35}
+  label{font-weight:800; display:block; margin-top:10px; color:var(--ink)}
+  input,select,textarea{
+    width:100%;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #deefff;
+    margin-top:6px;
+    font-size:14px;
+    outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:#9ad7ff; box-shadow:0 0 0 3px rgba(77,182,255,.15)}
+  .row{display:flex; gap:10px}
+  .row > div{flex:1}
+  .btn{
+    background:var(--ia);
+    color:#021a2b;
+    padding:10px 14px;
+    border-radius:12px;
+    border:none;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px); background:var(--ia2)}
+  .btn.ghost{
+    background:transparent;
+    border:2px solid var(--ia);
+    color:var(--ia2);
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:#eef8ff;
+    color:#0b3556;
+    font-weight:800;
+    font-size:12px;
+  }
+  .warn{
+    background:#fff4d6;
+    border:1px solid #ffe4a3;
+    border-radius:12px;
+    padding:10px;
+    margin-top:10px;
+  }
+  .exercise{
+    display:flex; gap:12px;
+    background:#f1f9ff;
+    padding:12px;
+    border-radius:14px;
+    margin-top:10px;
+    border-left:4px solid var(--ia);
+  }
+  .exercise img{
+    width:130px; height:88px;
+    object-fit:cover;
+    border-radius:12px;
+    border:1px solid #def2ff;
+    flex-shrink:0;
+  }
+  .exercise strong{display:block}
+  .kpi{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    margin-top:10px;
+  }
+  .kpi .box{
+    background:#f1f9ff;
+    border:1px solid #def2ff;
+    border-radius:14px;
+    padding:10px;
+  }
+  .kpi .num{font-size:22px; font-weight:1000; color:#0b3556}
+  .kpi .lbl{font-size:12px; color:var(--muted); font-weight:800}
+  footer{margin-top:16px; text-align:center; color:#bcd6ff; padding:16px}
+  /* modal */
+  #modal{display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center; justify-content:center; z-index:99}
+  #modal .box{background:white; color:#021a2b; width:min(920px, calc(100% - 24px)); border-radius:14px; padding:14px}
+  #modalClose{float:right}
+  /* responsive */
+  @media(max-width:720px){
+    nav{justify-content:flex-start}
+    .kpi{grid-template-columns:1fr}
+    .row{flex-direction:column}
+  }
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">UNIKA <span>GOLF</span> ENGINE</div>
+  <nav id="nav">
+    <button class="active" data-target="home">Accueil</button>
+    <button data-target="profile">Profil</button>
+    <button data-target="results">Rapport</button>
+    <button data-target="video">Analyse Vidéo</button>
+    <button data-target="gps">GPS</button>
+    <button data-target="shop">Boutique</button>
+    <button data-target="premium">Premium</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- HOME -->
+  <section id="home" class="page active">
+    <div class="grid">
+      <div class="card">
+        <h2>Coach IA biomécanique</h2>
+        <p class="small">
+          Remplis ton profil, puis clique <b>“Générer mon rapport”</b> : tu obtiens des exercices ciblés selon ta morphologie,
+          tes limitations, tes trajectoires et ton contact de balle.
+        </p>
+
+        <div class="kpi">
+          <div class="box"><div class="num">1</div><div class="lbl">Fichier HTML</div></div>
+          <div class="box"><div class="num">0</div><div class="lbl">Installation requise</div></div>
+          <div class="box"><div class="num">IA</div><div class="lbl">Plans + raisons</div></div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap">
+          <button class="btn" data-target="profile">Compléter mon profil</button>
+          <button class="btn ghost" data-target="video">Analyser une vidéo</button>
+        </div>
+
+        <div class="warn">
+          <div class="small"><b>Note :</b> ceci est une version locale (test). Le paiement & l’IA réelle (vision) viendront après.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Ce que le rapport peut détecter</h3>
+        <ul class="small">
+          <li>Trajectoires : slice/hook forts, draw/fade, pull/push, balles hautes/basses</li>
+          <li>Contact : gratté, topé, pointe, talon, centré</li>
+          <li>Biomécanique : mobilité thoracique, hanches, stabilité, tempo, séquence</li>
+          <li>Matériel : shaft/flex incohérent, lie, grip, orthèses, club préféré</li>
+          <li>Recommandations : exercices + raisons + outils pédagogiques</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile" class="page">
+    <h2>Profil complet — biomécanique & matériel</h2>
+    <p class="small">Plus c’est précis, plus le plan est pertinent. Tout est local (stocké sur ton navigateur).</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Identité & physique</h3>
+
+        <div class="row">
+          <div>
+            <label>Prénom</label>
+            <input id="firstName" placeholder="Prénom">
+          </div>
+          <div>
+            <label>Nom</label>
+            <input id="lastName" placeholder="Nom">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Âge</label>
+            <input id="age" type="number" min="5" max="100" placeholder="ex: 33">
+          </div>
+          <div>
+            <label>Latéralité</label>
+            <select id="handedness">
+              <option value="droitier">Droitier</option>
+              <option value="gaucher">Gaucher</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Taille (cm)</label>
+            <input id="height" type="number" min="100" max="230" placeholder="ex: 172">
+          </div>
+          <div>
+            <label>Poids (kg)</label>
+            <input id="weight" type="number" min="30" max="200" placeholder="ex: 78">
+          </div>
+        </div>
+
+        <label>Morphotype</label>
+        <select id="morph">
+          <option value="ectomorphe">Ectomorphe (très fin)</option>
+          <option value="lean">Fin / élancé</option>
+          <option value="mesomorphe" selected>Mésomorphe (athlétique)</option>
+          <option value="endomorphe">Endomorphe (large)</option>
+          <option value="muscle">Très musclé</option>
+        </select>
+
+        <label>Souplesse générale</label>
+        <select id="flexibility">
+          <option value="low">Faible</option>
+          <option value="medium" selected>Moyenne</option>
+          <option value="good">Bonne</option>
+          <option value="excellent">Très bonne</option>
+        </select>
+
+        <label>Blessures / limitations (mots-clés)</label>
+        <input id="injuries" placeholder="ex: dos, genou, épaule, poignet, hanche...">
+
+        <label>Niveau de douleur (0-10)</label>
+        <input id="pain" type="number" min="0" max="10" value="0">
+      </div>
+
+      <div class="card">
+        <h3>Golf, ball flight & matériel</h3>
+
+        <div class="row">
+          <div>
+            <label>Niveau</label>
+            <select id="level">
+              <option value="beginner">Débutant</option>
+              <option value="intermediate" selected>Intermédiaire</option>
+              <option value="advanced">Confirmé</option>
+              <option value="pro">Compétition</option>
+            </select>
+          </div>
+          <div>
+            <label>Années de pratique</label>
+            <input id="years" placeholder="ex: 2 ans">
+          </div>
+        </div>
+
+        <label>Trajectoire principale</label>
+        <select id="ballflight">
+          <option value="straight">Droite</option>
+          <option value="slice_strong">Slice FORT (gauche → droite)</option>
+          <option value="fade">Fade (léger gauche → droite)</option>
+          <option value="push">Push (démarre à droite)</option>
+          <option value="pull">Pull (démarre à gauche)</option>
+          <option value="hook_strong">Hook FORT (droite → gauche)</option>
+          <option value="draw">Draw (léger droite → gauche)</option>
+          <option value="high">Balle haute</option>
+          <option value="low">Balle basse</option>
+        </select>
+
+        <label>Contact de balle</label>
+        <select id="contact">
+          <option value="center">Centré</option>
+          <option value="fat">Gratté (fat)</option>
+          <option value="thin">Topé (thin)</option>
+          <option value="toe">Pointe</option>
+          <option value="heel">Talon</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label>Vitesse de swing (mph)</label>
+            <input id="swing_speed" type="number" min="0" max="140" placeholder="ex: 85">
+          </div>
+          <div>
+            <label>Club préféré</label>
+            <input id="fav_club" placeholder="ex: Fer 7">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Shaft (flex)</label>
+            <select id="shaft">
+              <option>Senior</option>
+              <option selected>Regular</option>
+              <option>Stiff</option>
+              <option>X-Stiff</option>
+            </select>
+          </div>
+          <div>
+            <label>Lie</label>
+            <select id="lie">
+              <option value="flat">Flat</option>
+              <option value="standard" selected>Standard</option>
+              <option value="upright">Upright</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Grip</label>
+            <select id="grip">
+              <option value="neutral" selected>Neutre</option>
+              <option value="strong">Strong</option>
+              <option value="weak">Weak</option>
+            </select>
+          </div>
+          <div>
+            <label>Semelles orthopédiques</label>
+            <select id="orthotics">
+              <option value="no" selected>Non</option>
+              <option value="yes">Oui</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Objectif principal</label>
+        <select id="goal">
+          <option value="precision" selected>Précision</option>
+          <option value="consistency">Régularité</option>
+          <option value="power">Puissance</option>
+          <option value="rehab">Réathlétisation / santé</option>
+          <option value="fun">Plaisir</option>
+        </select>
+
+        <label>Matériel / remarque (ex: “vieux”, “trop rigide”, “série junior”…)</label>
+        <input id="equipment" placeholder="ex: shaft stiff trop rigide, clubs vieux, lie upright...">
+
+        <label>Commentaires</label>
+        <textarea id="comments" rows="3" placeholder="Ce que tu veux améliorer, ton contexte..."></textarea>
+
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap">
+          <button class="btn" id="btn-run">Générer mon rapport</button>
+          <button class="btn ghost" id="btn-save">Sauvegarder</button>
+          <button class="btn ghost" id="btn-load">Recharger</button>
+        </div>
+
+        <div id="profileHint" class="small" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="page">
+    <h2>Rapport IA — plan personnalisé</h2>
+    <div id="result-summary" class="card">
+      <div class="small">Aucun rapport généré. Va dans <b>Profil</b> et clique <b>Générer mon rapport</b>.</div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap">
+      <button class="btn ghost" id="download-json">Télécharger JSON</button>
+      <button class="btn ghost" id="download-txt">Télécharger TXT</button>
+      <button class="btn" id="btn-print">Imprimer / PDF</button>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section id="video" class="page">
+    <h2>Analyse Vidéo — Coach IA (simulation)</h2>
+    <p class="small">Upload une vidéo profil + face. Ici on simule un rapport IA (la vraie vision IA viendra plus tard).</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Vue profil</h3>
+        <input type="file" id="videoInput_profile" accept="video/*">
+        <video id="videoPreview_profile" controls style="width:100%;display:none;margin-top:8px"></video>
+      </div>
+
+      <div class="card">
+        <h3>Vue face</h3>
+        <input type="file" id="videoInput_face" accept="video/*">
+        <video id="videoPreview_face" controls style="width:100%;display:none;margin-top:8px"></video>
+
+        <label>Notes</label>
+        <textarea id="videoNotes" rows="3" placeholder="ex: slice surtout au driver, top au fer..."></textarea>
+
+        <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap">
+          <button class="btn" id="analyzeVideoBtn">Analyser (simulé)</button>
+          <button class="btn ghost" id="clearVideosBtn">Effacer</button>
+        </div>
+
+        <div id="videoReport" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GPS -->
+  <section id="gps" class="page">
+    <h2>GPS Parcours — Caddie IA (simulation)</h2>
+    <p class="small">Active la géolocalisation. Si refus : mode simulation.</p>
+
+    <div class="card">
+      <button class="btn" id="gpsStart">Activer GPS</button>
+      <div id="gpsStatus" class="small" style="margin-top:10px">Statut : inactif</div>
+      <div id="gpsOutput" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="shop" class="page">
+    <h2>Boutique — outils pédagogiques recommandés</h2>
+    <div id="shop-list" class="card small">Génère d’abord un rapport pour obtenir des recommandations.</div>
+  </section>
+
+  <!-- PREMIUM -->
+  <section id="premium" class="page">
+    <h2>Premium</h2>
+    <div class="card">
+      <p class="small">
+        Mode Premium (simulation) : débloque certains drills avancés + fiches longues.
+        Plus tard : paiement Stripe/Apple/Google.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <button class="btn" id="subscribe">Activer Premium (simulation)</button>
+        <button class="btn ghost" id="unsubscribe">Désactiver</button>
+        <div id="premium-status" class="pill">Non abonné</div>
+      </div>
+      <div class="warn small" style="margin-top:10px">
+        <b>Important :</b> ici aucun paiement réel. C’est un “switch” local pour tester l’expérience.
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2025 UNIKA GOLF ENGINE — version test locale</footer>
+</main>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="box">
+    <button class="btn ghost" id="modalClose">Fermer</button>
+    <div id="modalContent" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+/* -------------------------
+   NAV
+------------------------- */
+const pages = () => Array.from(document.querySelectorAll(".page"));
+function openPage(id){
+  pages().forEach(p=>p.classList.remove("active"));
+  const el = document.getElementById(id);
+  if(el) el.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = btn.getAttribute("data-target");
+    if(t) openPage(t);
+  });
+});
+document.querySelectorAll("[data-target]").forEach(x=>{
+  x.addEventListener("click", ()=>{
+    const t = x.getAttribute("data-target");
+    if(!t) return;
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    const navBtn = Array.from(document.querySelectorAll("nav button")).find(b=>b.getAttribute("data-target")==t);
+    if(navBtn) navBtn.classList.add("active");
+    openPage(t);
+  });
+});
+
+/* -------------------------
+   PREMIUM (simulation)
+------------------------- */
+function isPremium(){ return localStorage.getItem("unik_premium")==="1"; }
+function refreshPremiumUI(){
+  const s = document.getElementById("premium-status");
+  if(!s) return;
+  s.textContent = isPremium() ? "Abonné" : "Non abonné";
+  s.style.background = isPremium() ? "#e6fff4" : "#eef8ff";
+  s.style.color = isPremium() ? "#0a3b26" : "#0b3556";
+}
+document.getElementById("subscribe").addEventListener("click", ()=>{
+  localStorage.setItem("unik_premium","1");
+  refreshPremiumUI();
+  alert("Premium activé (simulation).");
+});
+document.getElementById("unsubscribe").addEventListener("click", ()=>{
+  localStorage.removeItem("unik_premium");
+  refreshPremiumUI();
+  alert("Premium désactivé.");
+});
+refreshPremiumUI();
+
+/* -------------------------
+   HELPERS
+------------------------- */
+function escapeHtml(s){
+  return String(s??"")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+function showModal(html){
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modal").style.display="flex";
+}
+document.getElementById("modalClose").addEventListener("click", ()=>{
+  document.getElementById("modal").style.display="none";
+});
+
+/* -------------------------
+   EXERCISE DATABASE
+   (images placeholders: you can replace later)
+------------------------- */
+const EX = [
+  // fondamentaux
+  {id:"posture", title:"Posture & alignement", why:"Base de régularité : équilibre, axes et stabilité.", level:"free", img:"https://via.placeholder.com/420x260?text=Posture"},
+  {id:"grip_neutral", title:"Grip neutre (réglage)", why:"Stabilise la face à l’impact.", level:"free", img:"https://via.placeholder.com/420x260?text=Grip"},
+  {id:"tempo_3_1", title:"Tempo 3:1", why:"Crée de la vitesse sans se crisper (meilleure séquence).", level:"free", img:"https://via.placeholder.com/420x260?text=Tempo"},
+  {id:"center_contact", title:"Centrage de contact", why:"Talon/pointe : ajuster distance + équilibre.", level:"free", img:"https://via.placeholder.com/420x260?text=Centrage"},
+  {id:"low_point", title:"Point bas (divot devant la balle)", why:"Corrige grattes/tops (angle d’attaque + transfert).", level:"free", img:"https://via.placeholder.com/420x260?text=Point+Bas"},
+  {id:"balance", title:"Équilibre unipodal", why:"Stabilité d’appui + contrôle bassin.", level:"free", img:"https://via.placeholder.com/420x260?text=Equilibre"},
+  {id:"thoracic", title:"Rotation thoracique", why:"Améliore amplitude sans forcer le bas du dos.", level:"free", img:"https://via.placeholder.com/420x260?text=Thorax"},
+  {id:"hip_mob", title:"Mobilité hanches", why:"Dissociation bassin/haut du corps (séquence).", level:"free", img:"https://via.placeholder.com/420x260?text=Hanches"},
+  {id:"core_safe", title:"Gainage protecteur", why:"Protège le dos, stabilise l’axe.", level:"premium", img:"https://via.placeholder.com/420x260?text=Core"},
+  {id:"pressure_shift", title:"Transfert de pression (P->F)", why:"Stabilise la trajectoire et le contact.", level:"premium", img:"https://via.placeholder.com/420x260?text=Transfert"},
+  // trajectoires
+  {id:"anti_slice_basic", title:"Anti-slice (chemin + face)", why:"Réduit face ouverte / chemin extérieur.", level:"free", img:"https://via.placeholder.com/420x260?text=AntiSlice"},
+  {id:"anti_hook_basic", title:"Anti-hook (release contrôlé)", why:"Réduit face fermée / excès mains.", level:"free", img:"https://via.placeholder.com/420x260?text=AntiHook"},
+  {id:"path_gate", title:"Drill “porte” chemin de club", why:"Éduque un chemin plus neutre.", level:"premium", img:"https://via.placeholder.com/420x260?text=Gate"},
+  {id:"face_control", title:"Contrôle de face (impact)", why:"Face stable = départ de balle maîtrisé.", level:"premium", img:"https://via.placeholder.com/420x260?text=Face"},
+  // contact
+  {id:"fat_fix", title:"Correction Gratté (fat)", why:"Évite de toucher le sol avant la balle.", level:"free", img:"https://via.placeholder.com/420x260?text=Fat"},
+  {id:"thin_fix", title:"Correction Topé (thin)", why:"Maintenir la posture et le point bas.", level:"free", img:"https://via.placeholder.com/420x260?text=Thin"},
+  {id:"toe_fix", title:"Correction Pointe", why:"Souvent trop loin/équilibre pointe : ajuster setup.", level:"free", img:"https://via.placeholder.com/420x260?text=Toe"},
+  {id:"heel_fix", title:"Correction Talon", why:"Souvent trop près/équilibre talon : mieux tourner.", level:"free", img:"https://via.placeholder.com/420x260?text=Heel"},
+  // performance
+  {id:"speed_build", title:"Construction vitesse (progressif)", why:"Plus de mph sans casser la technique.", level:"premium", img:"https://via.placeholder.com/420x260?text=Speed"},
+  {id:"wedge_distance", title:"Étalonnage wedges", why:"Baisser le score rapidement sur parcours.", level:"free", img:"https://via.placeholder.com/420x260?text=Wedges"},
+  {id:"putting_line", title:"Putting : lecture & alignement", why:"Gagne des coups immédiatement.", level:"free", img:"https://via.placeholder.com/420x260?text=Putting"},
+  // blessures
+  {id:"back_safe", title:"Swing “dos friendly”", why:"Moins de cisaillement lombaire, plus d’axe.", level:"free", img:"https://via.placeholder.com/420x260?text=Dos"},
+  {id:"knee_safe", title:"Genou : appuis & rotation", why:"Contrôle pivot et stabilité.", level:"free", img:"https://via.placeholder.com/420x260?text=Genou"},
+  {id:"shoulder_safe", title:"Épaule : amplitude contrôlée", why:"Évite compensation bras/épaules.", level:"free", img:"https://via.placeholder.com/420x260?text=Epaule"},
+];
+
+function exById(id){ return EX.find(e=>e.id===id); }
+function lockText(e){
+  if(e.level==="premium" && !isPremium()) return ' <span class="pill" style="background:#fff4d6;color:#7a4b00">PREMIUM</span>';
+  return "";
+}
+
+/* -------------------------
+   READ PROFILE
+------------------------- */
+function readProfile(){
+  return {
+    firstName: (document.getElementById("firstName").value||"").trim(),
+    lastName: (document.getElementById("lastName").value||"").trim(),
+    age: Number(document.getElementById("age").value)||null,
+    handedness: document.getElementById("handedness").value,
+    height: Number(document.getElementById("height").value)||null,
+    weight: Number(document.getElementById("weight").value)||null,
+    morph: document.getElementById("morph").value,
+    flexibility: document.getElementById("flexibility").value,
+    injuries: (document.getElementById("injuries").value||"").toLowerCase(),
+    pain: Number(document.getElementById("pain").value)||0,
+    level: document.getElementById("level").value,
+    years: (document.getElementById("years").value||"").trim(),
+    ballflight: document.getElementById("ballflight").value,
+    contact: document.getElementById("contact").value,
+    swing_speed: Number(document.getElementById("swing_speed").value)||0,
+    fav_club: (document.getElementById("fav_club").value||"").trim(),
+    shaft: document.getElementById("shaft").value,
+    lie: document.getElementById("lie").value,
+    grip: document.getElementById("grip").value,
+    orthotics: document.getElementById("orthotics").value,
+    goal: document.getElementById("goal").value,
+    equipment: (document.getElementById("equipment").value||"").toLowerCase(),
+    comments: (document.getElementById("comments").value||"").trim(),
+  };
+}
+
+/* -------------------------
+   ALGORITHM
+------------------------- */
+function computePlan(p){
+  const reasons = [];
+  const picks = [];
+
+  // base (gratuit)
+  picks.push("posture","tempo_3_1","wedge_distance","putting_line","center_contact","grip_neutral","low_point");
+
+  // morphotype
+  const m = (p.morph||"").toLowerCase();
+  if(m.includes("ecto") || m.includes("lean")){
+    picks.push("thoracic","balance");
+    reasons.push("Morphologie élancée : priorité à la mobilité thoracique + stabilité d’appui.");
+  }
+  if(m.includes("endo")){
+    picks.push("hip_mob","balance","pressure_shift");
+    reasons.push("Morphologie large : dissociation hanches + transfert de pression pour stabiliser le bas du corps.");
+  }
+  if(m.includes("meso") || m.includes("muscle")){
+    picks.push("hip_mob","thoracic","pressure_shift");
+    reasons.push("Profil athlétique : optimiser séquence (hanches → thorax → bras) et transfert.");
+  }
+
+  // flexibility
+  if(p.flexibility==="low"){
+    picks.push("thoracic","hip_mob");
+    reasons.push("Souplesse faible : priorité mobilité (thorax/hanches) pour éviter compensations.");
+  }
+  if(p.flexibility==="excellent"){
+    picks.push("face_control","path_gate");
+    reasons.push("Très souple : on peut travailler précision (face/chemin) à intensité plus élevée.");
+  }
+
+  // injuries & pain
+  if(p.injuries.includes("dos") || p.pain>=5){
+    picks.push("back_safe","core_safe");
+    reasons.push("Dos/douleur : sécurité lombaire + gainage protecteur.");
+  }
+  if(p.injuries.includes("genou")){
+    picks.push("knee_safe","balance");
+    reasons.push("Genou : stabilité d’appui et pivot contrôlé.");
+  }
+  if(p.injuries.includes("épaule") || p.injuries.includes("epaule")){
+    picks.push("shoulder_safe","thoracic");
+    reasons.push("Épaule : on privilégie rotation thoracique et amplitude contrôlée.");
+  }
+
+  // level
+  if(p.level==="beginner"){
+    picks.push("posture","grip_neutral","tempo_3_1");
+    reasons.push("Débutant : construire des bases solides (setup, grip, tempo).");
+  }
+  if(p.level==="advanced" || p.level==="pro"){
+    picks.push("face_control","path_gate","pressure_shift","speed_build");
+    reasons.push("Confirmé/compétition : contrôle face/chemin + transfert + vitesse (si Premium).");
+  }
+
+  // ballflight mapping
+  switch(p.ballflight){
+    case "slice_strong":
+      picks.push("anti_slice_basic","path_gate","face_control");
+      reasons.push("Slice fort (gauche→droite) : souvent face ouverte + chemin extérieur.");
+      break;
+    case "fade":
+      picks.push("anti_slice_basic","face_control");
+      reasons.push("Fade : ajuster face/chemin pour contrôler la courbe.");
+      break;
+    case "push":
+      picks.push("face_control","pressure_shift");
+      reasons.push("Push : départ à droite → face/alignement et transfert à vérifier.");
+      break;
+    case "pull":
+      picks.push("face_control","pressure_shift");
+      reasons.push("Pull : départ à gauche → face/alignement et séquence à vérifier.");
+      break;
+    case "hook_strong":
+      picks.push("anti_hook_basic","face_control","path_gate");
+      reasons.push("Hook fort (droite→gauche) : face trop fermée / release trop actif.");
+      break;
+    case "draw":
+      picks.push("anti_hook_basic","face_control");
+      reasons.push("Draw : stabiliser release et éviter sur-rotation.");
+      break;
+    case "high":
+      picks.push("tempo_3_1","pressure_shift");
+      reasons.push("Balle haute : travailler compression/angle d’attaque et transfert.");
+      break;
+    case "low":
+      picks.push("tempo_3_1","pressure_shift");
+      reasons.push("Balle basse : vérifier loft dynamique et séquence pour remonter la trajectoire.");
+      break;
+  }
+
+  // contact mapping
+  switch(p.contact){
+    case "fat":
+      picks.push("fat_fix","low_point","pressure_shift");
+      reasons.push("Contact gratté : point bas trop en arrière → transfert/angle d’attaque.");
+      break;
+    case "thin":
+      picks.push("thin_fix","low_point","posture");
+      reasons.push("Contact topé : perte de posture/extension précoce → point bas instable.");
+      break;
+    case "toe":
+      picks.push("toe_fix","center_contact");
+      reasons.push("Impact en pointe : souvent trop loin/équilibre pointe.");
+      break;
+    case "heel":
+      picks.push("heel_fix","center_contact");
+      reasons.push("Impact au talon : souvent trop près / bras coincés.");
+      break;
+  }
+
+  // swing speed mph
+  if(p.swing_speed>0 && p.swing_speed<70){
+    reasons.push("Vitesse <70 mph : priorité tempo, mobilité et transfert progressif.");
+    picks.push("tempo_3_1","thoracic","hip_mob");
+  }
+  if(p.swing_speed>=70 && p.swing_speed<95){
+    reasons.push("Vitesse intermédiaire : optimiser séquence + stabilité.");
+    picks.push("pressure_shift","balance");
+  }
+  if(p.swing_speed>=95){
+    reasons.push("Vitesse élevée : priorité stabilité et prévention (core).");
+    picks.push("core_safe","pressure_shift");
+  }
+
+  // equipment hints
+  if(p.shaft.toLowerCase().includes("stiff") && p.swing_speed>0 && p.swing_speed<85){
+    reasons.push("Shaft Stiff potentiellement trop rigide pour ta vitesse (mph).");
+  }
+  if(p.lie==="upright") reasons.push("Lie upright : risque balle trop à gauche (vérifier impact talon/pointe).");
+  if(p.lie==="flat") reasons.push("Lie flat : risque balle trop à droite (vérifier impact talon/pointe).");
+  if(p.orthotics==="yes") reasons.push("Semelles orthopédiques : surveiller stabilité des appuis et posture.");
+
+  if(/vieux|usé|non adapté|junior|trop rigide|trop souple/i.test(p.equipment)){
+    reasons.push("Matériel signalé : un fitting (lie/shaft/grip) peut débloquer beaucoup.");
+  }
+
+  // dedupe & map to objects
+  const uniq = new Set();
+  const exList = [];
+  for(const id of picks){
+    if(uniq.has(id)) continue;
+    uniq.add(id);
+    const e = exById(id);
+    if(e) exList.push(e);
+  }
+
+  // Free-first: keep many free exercises; premium will show locked but still listed
+  return { exercises: exList, reasons };
+}
+
+/* -------------------------
+   RENDER REPORT
+------------------------- */
+function saveLast(profile, plan){
+  localStorage.setItem("unik_last_profile", JSON.stringify(profile));
+  localStorage.setItem("unik_last_plan", JSON.stringify(plan));
+}
+function renderPlan(profile, planObj){
+  const el = document.getElementById("result-summary");
+  const name = (profile.firstName || profile.lastName) ? `${profile.firstName} ${profile.lastName}`.trim() : "Golfeur";
+
+  let html = `<div class="card">
+    <div class="pill">Rapport généré</div>
+    <h3 style="margin-top:10px">Bonjour ${escapeHtml(name)}</h3>
+    <div class="small">
+      Âge: ${profile.age??"—"} • Latéralité: ${escapeHtml(profile.handedness)}
+      • Morphotype: ${escapeHtml(profile.morph)} • Niveau: ${escapeHtml(profile.level)}
+      • Vitesse: ${profile.swing_speed? escapeHtml(profile.swing_speed) + " mph" : "—"}
+    </div>`;
+
+  if(planObj.reasons?.length){
+    html += `<div class="warn">
+      <b>Pourquoi ce plan ?</b>
+      <ul class="small" style="margin:8px 0 0 18px">` +
+      planObj.reasons.map(r=>`<li>${escapeHtml(r)}</li>`).join("") +
+      `</ul></div>`;
+  }
+
+  html += `<div style="margin-top:12px">
+    <b>Exercices recommandés</b>
+    <div class="small">Clique “Voir” pour ouvrir une fiche.</div>`;
+
+  planObj.exercises.forEach((ex,i)=>{
+    const locked = (ex.level==="premium" && !isPremium());
+    html += `
+      <div class="exercise">
+        <img src="${ex.img}" alt="${escapeHtml(ex.title)}">
+        <div>
+          <strong>${i+1}. ${escapeHtml(ex.title)}${lockText(ex)}</strong>
+          <div class="small" style="margin-top:6px">${escapeHtml(ex.why)}</div>
+          <div style="margin-top:8px">
+            ${locked ? `<button class="btn ghost" data-lock="1">Débloquer (Premium)</button>` :
+                       `<button class="btn" data-ex="${escapeHtml(ex.id)}">Voir</button>`}
+          </div>
+        </div>
+      </div>`;
+  });
+
+  html += `</div></div>`;
+  el.innerHTML = html;
+
+  // attach
+  el.querySelectorAll("button[data-ex]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      openExercise(b.getAttribute("data-ex"));
+    });
+  });
+  el.querySelectorAll("button[data-lock]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      openPage("premium");
+      document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+      const navBtn = Array.from(document.querySelectorAll("nav button")).find(x=>x.getAttribute("data-target")==="premium");
+      if(navBtn) navBtn.classList.add("active");
+    });
+  });
+
+  // shop
+  renderShop(profile, planObj);
+
+  saveLast(profile, planObj);
+  openPage("results");
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  const navBtn = Array.from(document.querySelectorAll("nav button")).find(x=>x.getAttribute("data-target")==="results");
+  if(navBtn) navBtn.classList.add("active");
+}
+
+function openExercise(id){
+  const ex = exById(id);
+  if(!ex) return alert("Exercice introuvable.");
+  const locked = (ex.level==="premium" && !isPremium());
+  let html = `<h3>${escapeHtml(ex.title)}${lockText(ex)}</h3>
+    <p class="small">${escapeHtml(ex.why)}</p>
+    <img src="${ex.img}" style="width:100%;border-radius:14px;border:1px solid #def2ff">`;
+
+  // mini “fiche”
+  html += `<div class="warn small" style="margin-top:10px">
+    <b>Fiche rapide</b><br>
+    • Durée: 6–10 min<br>
+    • Séries: 2–3<br>
+    • Objectif: régularité + sensations<br>
+    • Astuce: filme-toi 2 swings avant/après
+  </div>`;
+
+  if(locked){
+    html += `<div class="warn small"><b>Premium requis</b> pour la fiche longue. Active Premium (simulation) dans l’onglet Premium.</div>`;
+  } else {
+    html += `<div class="warn small">
+      <b>Fiche longue</b><br>
+      1) Fais 10 répétitions lentes (sans balle).<br>
+      2) Puis 10 répétitions avec balle à 50%.<br>
+      3) Puis 6 swings à 70% en gardant le même finish.<br>
+      4) Note: contact / trajectoire / sensation.
+    </div>`;
+  }
+
+  showModal(html);
+}
+
+/* -------------------------
+   SHOP (simple rule-based)
+------------------------- */
+function renderShop(profile, planObj){
+  const list = [];
+  const bf = profile.ballflight;
+  const ct = profile.contact;
+
+  if(bf==="slice_strong" || bf==="fade") list.push({t:"Baguettes d’alignement", p:"15–30€", img:"https://via.placeholder.com/240x160?text=Alignment+Sticks"});
+  if(bf==="hook_strong" || bf==="draw") list.push({t:"Impact tape / spray", p:"10–18€", img:"https://via.placeholder.com/240x160?text=Impact+Tape"});
+  if(ct==="fat" || ct==="thin") list.push({t:"Tapis / bande de point bas", p:"25–50€", img:"https://via.placeholder.com/240x160?text=Low+Point+Mat"});
+  if(profile.goal==="power") list.push({t:"Bandes de résistance", p:"15–35€", img:"https://via.placeholder.com/240x160?text=Resistance+Bands"});
+  if(profile.orthotics==="yes") list.push({t:"Stabilité appuis (mini-bands)", p:"10–20€", img:"https://via.placeholder.com/240x160?text=Mini+Bands"});
+  if(!list.length) list.push({t:"Pack découverte (alignement + impact)", p:"29–49€", img:"https://via.placeholder.com/240x160?text=Starter+Pack"});
+
+  const shop = document.getElementById("shop-list");
+  shop.innerHTML = list.map(x=>`
+    <div class="exercise" style="background:#fff">
+      <img src="${x.img}" alt="">
+      <div>
+        <strong>${escapeHtml(x.t)}</strong>
+        <div class="small">${escapeHtml(x.p)}</div>
+        <div class="small">Recommandé selon ton test.</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* -------------------------
+   SAVE / LOAD
+------------------------- */
+document.getElementById("btn-save").addEventListener("click", ()=>{
+  const p = readProfile();
+  localStorage.setItem("unik_profile_saved", JSON.stringify(p));
+  document.getElementById("profileHint").textContent = "✅ Profil sauvegardé (local).";
+});
+document.getElementById("btn-load").addEventListener("click", ()=>{
+  const raw = localStorage.getItem("unik_profile_saved");
+  if(!raw) return alert("Aucun profil sauvegardé.");
+  const p = JSON.parse(raw);
+  // set
+  for(const k in p){
+    const el = document.getElementById(k);
+    if(el) el.value = p[k];
+  }
+  document.getElementById("profileHint").textContent = "✅ Profil rechargé.";
+});
+
+/* -------------------------
+   RUN REPORT
+------------------------- */
+document.getElementById("btn-run").addEventListener("click", ()=>{
+  const p = readProfile();
+  const plan = computePlan(p);
+  renderPlan(p, plan);
+});
+
+/* -------------------------
+   DOWNLOADS / PRINT
+------------------------- */
+document.getElementById("download-json").addEventListener("click", ()=>{
+  const profile = JSON.parse(localStorage.getItem("unik_last_profile")||"{}");
+  const plan = JSON.parse(localStorage.getItem("unik_last_plan")||"{}");
+  const blob = new Blob([JSON.stringify({profile,plan},null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="unika_golf_engine_rapport.json";
+  a.click();
+});
+document.getElementById("download-txt").addEventListener("click", ()=>{
+  const profile = JSON.parse(localStorage.getItem("unik_last_profile")||"{}");
+  const plan = JSON.parse(localStorage.getItem("unik_last_plan")||"{}");
+  let txt = "UNIKA GOLF ENGINE — RAPPORT\n\nPROFIL:\n"+JSON.stringify(profile,null,2)+"\n\nPLAN:\n";
+  if(plan.exercises) plan.exercises.forEach((e,i)=> txt += `${i+1}. ${e.title} — ${e.why}\n`);
+  const blob = new Blob([txt],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="unika_golf_engine_rapport.txt";
+  a.click();
+});
+document.getElementById("btn-print").addEventListener("click", ()=>{
+  const profile = JSON.parse(localStorage.getItem("unik_last_profile")||"{}");
+  const plan = JSON.parse(localStorage.getItem("unik_last_plan")||"{}");
+  let content = `UNIKA GOLF ENGINE — RAPPORT\n\nPROFIL:\n${JSON.stringify(profile,null,2)}\n\nPLAN:\n`;
+  if(plan.exercises) plan.exercises.forEach((e,i)=> content += `${i+1}. ${e.title} — ${e.why}\n`);
+  const w = window.open("","_blank","width=900,height=650");
+  w.document.write(`<pre style="font-family:Arial;white-space:pre-wrap">${escapeHtml(content)}</pre>`);
+  w.document.close();
+  w.print();
+});
+
+/* -------------------------
+   VIDEO (simulation)
+------------------------- */
+const viP = document.getElementById("videoInput_profile");
+const vpP = document.getElementById("videoPreview_profile");
+const viF = document.getElementById("videoInput_face");
+const vpF = document.getElementById("videoPreview_face");
+
+viP.addEventListener("change", e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  vpP.src = URL.createObjectURL(f);
+  vpP.style.display="block";
+});
+viF.addEventListener("change", e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  vpF.src = URL.createObjectURL(f);
+  vpF.style.display="block";
+});
+
+document.getElementById("clearVideosBtn").addEventListener("click", ()=>{
+  viP.value=""; vpP.src=""; vpP.style.display="none";
+  viF.value=""; vpF.src=""; vpF.style.display="none";
+  document.getElementById("videoNotes").value="";
+  document.getElementById("videoReport").innerHTML="";
+});
+
+document.getElementById("analyzeVideoBtn").addEventListener("click", ()=>{
+  if(!vpP.src && !vpF.src) return alert("Upload au moins une vidéo.");
+  const notes = document.getElementById("videoNotes").value||"";
+  document.getElementById("videoReport").innerHTML = `<div class="card"><b>Analyse IA…</b><div class="small">Traitement (simulation)</div></div>`;
+  setTimeout(()=>{
+    const last = JSON.parse(localStorage.getItem("unik_last_profile")||"null");
+    const bf = last?.ballflight || "straight";
+    const ct = last?.contact || "center";
+    let rep = `<div class="card">
+      <b>Rapport IA (simulation)</b>
+      <div class="small" style="margin-top:8px">
+        Notes: ${escapeHtml(notes)}<br>
+        Détection simulée: tempo irrégulier, rotation thoracique limitée, stabilité finish moyenne.<br>
+        Profil (si existant): trajectoire=${escapeHtml(bf)} • contact=${escapeHtml(ct)}.<br>
+        Reco: drills tempo + transfert + contrôle de face/chemin.
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn" data-target="profile">Retour profil</button>
+        <button class="btn ghost" data-target="results">Voir rapport</button>
+      </div>
+    </div>`;
+    document.getElementById("videoReport").innerHTML = rep;
+    document.querySelectorAll("#videoReport [data-target]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const t=b.getAttribute("data-target");
+        if(t) openPage(t);
+      });
+    });
+  }, 900);
+});
+
+/* -------------------------
+   GPS (simulation)
+------------------------- */
+document.getElementById("gpsStart").addEventListener("click", ()=>{
+  const status = document.getElementById("gpsStatus");
+  const out = document.getElementById("gpsOutput");
+
+  function clubSuggestion(distanceMeters){
+    // simple heuristic (you can refine)
+    if(distanceMeters>=190) return "Bois 5 / Hybride";
+    if(distanceMeters>=165) return "Fer 5–6";
+    if(distanceMeters>=145) return "Fer 7";
+    if(distanceMeters>=125) return "Fer 8–9";
+    if(distanceMeters>=95) return "PW";
+    if(distanceMeters>=70) return "SW";
+    return "Approche / putter";
+  }
+
+  if(!navigator.geolocation){
+    status.textContent="Géolocalisation non supportée — mode simulation.";
+    const d=138;
+    out.innerHTML = `<div class="card"><b>Simulation</b><div class="small">Trou 1 — Distance ${d} m — Club: ${clubSuggestion(d)}</div></div>`;
+    return;
+  }
+
+  status.textContent="Demande de position…";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    status.textContent="Position obtenue ✅";
+    const lat = pos.coords.latitude.toFixed(4);
+    const lng = pos.coords.longitude.toFixed(4);
+    const d = 148; // simulation distance cible
+    out.innerHTML = `<div class="card">
+      <b>Position</b> <span class="pill">${lat}, ${lng}</span>
+      <div class="small" style="margin-top:8px">Exemple — Trou 1 : Distance ${d} m • Conseil: ${clubSuggestion(d)}</div>
+      <div class="small">Astuce parcours : vise le centre de green si danger à gauche/droite.</div>
+    </div>`;
+  }, err=>{
+    status.textContent="Position refusée — mode simulation";
+    const d=138;
+    out.innerHTML = `<div class="card"><b>Simulation</b><div class="small">Trou 1 — Distance ${d} m — Club: ${clubSuggestion(d)}</div></div>`;
+  });
+});
+
+/* -------------------------
+   Restore last profile (optional)
+------------------------- */
+(function restore(){
+  const raw = localStorage.getItem("unik_profile_saved");
+  if(!raw) return;
+  const p = JSON.parse(raw);
+  if(p?.firstName || p?.lastName){
+    document.getElementById("profileHint").textContent = "ℹ️ Profil sauvegardé détecté (tu peux cliquer Recharger).";
+  }
+})();
+</script>
+</body>
+</html>
